@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Diplôme RCA | Portail National des Actes Certificatifs</title>
+    <script src="https://cloudflare.com"></script>
+    <style>
+        :root {
+            --rca-blue: #003082;
+            --rca-green: #289728;
+            --rca-yellow: #FFCE00;
+            --rca-red: #D21034;
+            --bg-light: #f4f6f9;
+            --text-dark: #1e293b;
+            --card-bg: #ffffff;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 0; }
+        body { background-color: var(--bg-light); color: var(--text-dark); line-height: 1.5; padding-bottom: 40px; }
+        
+        /* Bandeau drapeau RCA */
+        .flag-bar { display: flex; height: 6px; width: 100%; }
+        .flag-bar div { flex: 1; }
+        .f-blue { background: var(--rca-blue); }
+        .f-white { background: #ffffff; }
+        .f-green { background: var(--rca-green); }
+        .f-yellow { background: var(--rca-yellow); }
+        .f-red { background: var(--rca-red); }
+
+        header { background: var(--rca-blue); color: white; padding: 18px 20px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+        header h1 { font-size: 1.35rem; letter-spacing: 0.5px; }
+        header p { font-size: 0.85rem; opacity: 0.9; margin-top: 4px; }
+
+        /* Navigation par onglets */
+        nav { display: flex; background: white; border-bottom: 1px solid #cbd5e1; overflow-x: auto; position: sticky; top: 0; z-index: 100; }
+        nav button { flex: 1; padding: 14px 10px; border: none; background: none; font-weight: 600; font-size: 0.85rem; color: #64748b; cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
+        nav button.active { color: var(--rca-blue); border-bottom-color: var(--rca-blue); background: #f8fafc; }
+
+        .container { max-width: 720px; margin: 20px auto; padding: 0 15px; }
+        .section { display: none; }
+        .section.active { display: block; animation: fadeIn 0.25s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card { background: var(--card-bg); border-radius: 10px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 20px; border: 1px solid #e2e8f0; }
+        .card h2 { font-size: 1.15rem; color: var(--rca-blue); margin-bottom: 15px; padding-bottom: 8px; border-bottom: 2px solid #f1f5f9; }
+
+        .form-group { margin-bottom: 14px; }
+        label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 5px; color: #334155; }
+        input, select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; background: #fff; }
+        input:focus, select:focus { outline: none; border-color: var(--rca-blue); box-shadow: 0 0 0 2px rgba(0,48,130,0.1); }
+
+        .row { display: flex; gap: 12px; }
+        .row .form-group { flex: 1; }
+        @media (max-width: 500px) { .row { flex-direction: column; gap: 0; } }
+
+        .btn { display: inline-block; width: 100%; padding: 12px; border: none; border-radius: 6px; font-size: 1rem; font-weight: 600; cursor: pointer; text-align: center; transition: 0.2s; }
+        .btn-primary { background: var(--rca-blue); color: white; }
+        .btn-primary:hover { background: #002266; }
+        .btn-success { background: var(--rca-green); color: white; }
+        .btn-sm { padding: 6px 12px; font-size: 0.82rem; width: auto; }
+
+        /* Moyens de paiement */
+        .payment-methods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
+        .pay-opt { border: 2px solid #e2e8f0; border-radius: 8px; padding: 10px 6px; text-align: center; cursor: pointer; font-size: 0.82rem; font-weight: 600; }
+        .pay-opt.selected { border-color: var(--rca-blue); background: #eff6ff; color: var(--rca-blue); }
+
+        /* Récépissé & QR */
+        .receipt { border: 2px dashed var(--rca-blue); background: #f8fafc; padding: 20px; border-radius: 10px; text-align: center; margin-top: 15px; }
+        #qrcode { display: flex; justify-content: center; margin: 15px 0; }
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; }
+        .badge-wait { background: #fef3c7; color: #b45309; }
+        .badge-ok { background: #dcfce7; color: #15803d; }
+
+        /* Liste Admin */
+        .admin-item { border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .admin-info h4 { font-size: 0.98rem; color: var(--rca-blue); }
+        .admin-info p { font-size: 0.83rem; color: #64748b; }
+
+        .alert { padding: 12px; border-radius: 6px; font-size: 0.9rem; margin-top: 12px; }
+        .alert-info { background: #e0f2fe; color: #0369a1; }
+        .alert-success { background: #dcfce7; color: #15803d; }
+        .alert-danger { background: #fee2e2; color: #b91c1c; }
+
+        @media print {
+            nav, .no-print { display: none !important; }
+            .card { box-shadow: none; border: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="flag-bar">
+    <div class="f-blue"></div><div class="f-white"></div><div class="f-green"></div><div class="f-yellow"></div><div class="f-red"></div>
+</div>
+
+<header>
+    <h1>RÉPUBLIQUE CENTRAFRICAINE</h1>
+    <p>E-Diplôme RCA • Plateforme de Demande et d'Authentification des Diplômes</p>
+</header>
+
+<nav class="no-print">
+    <button class="active" onclick="switchTab('demande', this)">1. Nouvelle Demande</button>
+    <button onclick="switchTab('suivi', this)">2. Suivi Dossier</button>
+    <button onclick="switchTab('verif', this)">3. Vérifier QR</button>
+    <button onclick="switchTab('admin', this)">4. Espace Agent (DEC/BAC)</button>
+</nav>
+
+<div class="container">
+
+    <!-- ONGLET 1 : FORMULAIRE DE DEMANDE -->
+    <div id="demande" class="section active">
+        <div class="card" id="formCard">
+            <h2>Demande d'Acte Certificatif en Ligne</h2>
+            <form id="diplomaForm" onsubmit="submitRequest(event)">
+                <div class="row">
+                    <div class="form-group">
+                        <label>Type de diplôme</label>
+                        <select id="diplomaType" onchange="updatePrice()" required>
+                            <option value="BAC">Baccalauréat (Office du BAC)</option>
+                            <option value="BEPC">BEPC (Direction Examens & Concours)</option>
+                            <option value="CEPE">CEPE / CP (Direction Examens & Concours)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Nature du document</label>
+                        <select id="docNature" onchange="updatePrice()" required>
+                            <option value="Diplôme Définitif">Diplôme Définitif (Original)</option>
+                            <option value="Attestation de Réussite">Attestation de Réussite</option>
+                            <option value="Relevé de Notes">Relevé de Notes Authentifié</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="form-group">
+                        <label>Nom(s) complet(s)</label>
+                        <input type="text" id="lastName" placeholder="Ex: BOKASSA" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Prénom(s)</label>
+                        <input type="text" id="firstName" placeholder="Ex: Jean-Marc" required>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="form-group">
+                        <label>Année d'obtention</label>
+                        <input type="number" id="examYear" min="1970" max="2026" placeholder="Ex: 2024" required>
+                    </div>
+                    <div class="form-group">
+                        <label>N° de Table / Matricule</label>
+                        <input type="text" id="tableNum" placeholder="Ex: 10458-BG" required>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="form-group">
+                        <label>Centre d'examen / Préfecture</label>
+                        <input type="text" id="examCenter" placeholder="Ex: Lycée Boganda, Bangui" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Téléphone (Notifications SMS)</label>
+                        <input type="tel" id="phone" placeholder="Ex: +236 75 00 00 00" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Mode de retrait</label>
+                    <select id="deliveryMode" onchange="updatePrice()">
+                        <option value="Retrait guichet Bangui">Retrait physique sur RDV (Bangui)</option>
+                        <option value="Expédition Province">Envoi sécurisé en Province (+2 500 FCFA)</option>
+                        <option value="Expédition Internationale DHL">Expédition Diaspora via DHL (+25 000 FCFA)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Justificatif (CNI, Passeport ou Attestation provisoire)</label>
+                    <input type="file" accept="image/*,.pdf" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Moyen de paiement des frais de timbre et de dossier</label>
